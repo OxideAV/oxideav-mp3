@@ -6,6 +6,14 @@ to [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.5](https://github.com/OxideAV/oxideav-mp3/compare/v0.1.4...v0.1.5) - 2026-12-13
+
+### Other
+
+- Require staged inputs for supplementary corpus comparisons
+- Make private corpus runs explicit and require complete comparisons
+- Repair rustdoc links and mark literal notation as code
+
 ## [0.1.4](https://github.com/OxideAV/oxideav-mp3/compare/v0.1.3...v0.1.4) - 2026-11-21
 
 ### Added
