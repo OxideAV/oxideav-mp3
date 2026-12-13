@@ -2,8 +2,8 @@
 //!
 //! This module wires the already-shipped Phase 2 primitives (polyphase
 //! analysis filterbank [`crate::analysis`], forward MDCT
-//! [`crate::mdct`], inverse alias reduction, the
-//! [`crate::quantize`] primitive, the §C.1.5.4.4 Huffman bit chooser +
+//! `crate::mdct`, inverse alias reduction, the
+//! `crate::quantize` primitive, the §C.1.5.4.4 Huffman bit chooser +
 //! [`crate::huffman::emit_huffman`], the main-data assembler
 //! [`crate::main_data::assemble_main_data`] and the §2.4.2.7
 //! cross-frame bit-reservoir scheduler [`crate::main_data::schedule_reservoir`])
@@ -1083,7 +1083,7 @@ impl Mp3Encoder {
 
     /// Force every assembled granule onto the §2.4.2.7 short-block
     /// (`block_type = 2`) encode path; see the
-    /// [`Self::force_short_blocks`] field for the per-granule
+    /// `Self::force_short_blocks` field for the per-granule
     /// behavioural contract.
     ///
     /// Channel-mode acceptance (widened in r163): every channel layout
@@ -1139,7 +1139,7 @@ impl Mp3Encoder {
 
     /// Force every assembled granule onto the §2.4.2.7 **mixed**-block
     /// (`block_type = 2`, `mixed_block_flag = 1`) encode path; see the
-    /// [`Self::force_mixed_blocks`] field for the per-granule
+    /// `Self::force_mixed_blocks` field for the per-granule
     /// behavioural contract.
     ///
     /// Channel-mode acceptance (widened in r163; see
@@ -1246,8 +1246,8 @@ impl Mp3Encoder {
     ///   share the same `block_type` /
     ///   `window_switching_flag`" agreement holds by construction.
     /// * **Mutually exclusive with the force-toggles.** Enabling auto
-    ///   clears [`Self::force_short_blocks`] and
-    ///   [`Self::force_mixed_blocks`] (the testing toggles), and vice
+    ///   clears `Self::force_short_blocks` and
+    ///   `Self::force_mixed_blocks` (the testing toggles), and vice
     ///   versa.
     ///
     /// # Errors
@@ -1609,7 +1609,7 @@ impl Mp3Encoder {
         self.model2_block_type = None;
     }
 
-    /// Apply a named psychoacoustic [`QualityPreset`], arming the
+    /// Apply a named psychoacoustic [`QualityPreset`](crate::quality::QualityPreset), arming the
     /// perceptual machinery as one call instead of a sequence of
     /// individual `enable_*` toggles.
     ///
@@ -1622,7 +1622,7 @@ impl Mp3Encoder {
     /// bundle documented on [`crate::quality`]:
     ///
     /// * a §D.1 Step 3 threshold offset
-    ///   ([`QualityPresetParams::threshold_offset_db`]) applied to the
+    ///   ([`QualityPresetParams::threshold_offset_db`](crate::quality::QualityPresetParams::threshold_offset_db)) applied to the
     ///   per-band threshold-in-quiet bowl;
     /// * optionally the §C.1.5.3.2.1 **Model 2** per-band masking
     ///   analysis ([`Self::enable_model2_psychoacoustics`]);
@@ -1713,7 +1713,7 @@ impl Mp3Encoder {
         Ok(())
     }
 
-    /// The [`QualityPreset`] most recently applied via
+    /// The [`QualityPreset`](crate::quality::QualityPreset) most recently applied via
     /// [`Self::with_quality_preset`], or `None` if no preset has been
     /// applied (the encoder is on whatever threshold its constructor
     /// installed, or a preset was overridden by a later raw

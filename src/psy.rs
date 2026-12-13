@@ -23,7 +23,7 @@
 //!
 //! The simplest non-uniform threshold the spec describes is the
 //! **threshold in quiet** `LTq(f)` — Annex D Table D.1a–f, "Absolute
-//! threshold [dB]" column. It is the playback level below which a tone
+//! threshold \[dB\]" column. It is the playback level below which a tone
 //! at frequency `f` is inaudible in silence (independent of any masker)
 //! and is the lower bound of *any* psychoacoustic threshold. An encoder
 //! that knows nothing about the input signal can already use `LTq` as
@@ -41,7 +41,7 @@
 //! values in `docs/audio/mp3/mp3-annex-d-psychoacoustic-extracts.md`
 //! were the orientation anchors (the first five rows of Table D.1a and
 //! the last row, plus the prose-anchored minimum near i = 51, f ≈ 3.375
-//! kHz at ≈ −4.97 dB). The [`ltq_db_at_hz`] helper below predates the
+//! kHz at ≈ −4.97 dB). The `ltq_db_at_hz` helper below predates the
 //! full tables and still derives `LTq(f)` for arbitrary frequencies via
 //! **monotone piecewise-linear interpolation in log-frequency through
 //! those textually-transcribed anchors only**; the anchors agree
@@ -50,7 +50,7 @@
 //!
 //! The textual anchors and their provenance (line numbers in the .md):
 //!
-//! | i  | f [Hz]   | LTq [dB] | source line |
+//! | i  | f \[Hz\]   | LTq \[dB\] | source line |
 //! |----|----------|----------|-------------|
 //! | 1  | 62.5     | 33.44    | §"Table D.1a", row 1 |
 //! | 2  | 125.0    | 19.20    | §"Table D.1a", row 2 |

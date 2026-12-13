@@ -56,7 +56,7 @@
 //!    clean-room provenance).
 //!
 //! 2. **Per-subframe energy of the low-passed signal.** The same
-//!    [`SUBFRAMES_PER_GRANULE`] partition the attack detector uses
+//!    `SUBFRAMES_PER_GRANULE` partition the attack detector uses
 //!    (three subframes per granule, matching the three short-window
 //!    MDCTs); compute `E_lp_k = Σ_i lp[i] · lp[i]` per subframe.
 //!
@@ -127,7 +127,7 @@ pub fn low_pass_granule(
 
 /// Compute the low-band stability ratio of a granule's PCM:
 /// `max_k E_lp_k / max(min_k E_lp_k, ε)` over the three
-/// [`SAMPLES_PER_SUBFRAME`]-sized subframes of the low-passed signal.
+/// `SAMPLES_PER_SUBFRAME`-sized subframes of the low-passed signal.
 /// Returns 1.0 for a perfectly stationary low band and grows with
 /// the imbalance.
 #[must_use]

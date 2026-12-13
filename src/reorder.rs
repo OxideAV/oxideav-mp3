@@ -50,7 +50,7 @@
 //!
 //! Every band boundary used here is read from the same Table B.8 columns
 //! as the requantize stage; this module re-uses those start tables via
-//! [`crate::requantize`].
+//! `crate::requantize`.
 
 use crate::frame::MpegVersion;
 use crate::requantize::{NUM_LINES, short_band_starts};

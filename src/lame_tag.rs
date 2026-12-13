@@ -41,7 +41,7 @@
 //! | +4   | 4   | flags (BE u32, low-four-bit gated) |
 //! | +8   | 4   | frames (when `FRAMES_FLAG`) |
 //! | +12  | 4   | bytes  (when `BYTES_FLAG`) |
-//! | +16  | 100 | toc[100] (when `TOC_FLAG`) |
+//! | +16  | 100 | `toc[100]` (when `TOC_FLAG`) |
 //! | +116 | 4   | quality (when `VBR_SCALE_FLAG`) |
 //! | +120 | 9   | encoder version string (`"LAME…"` UNMOVABLE) |
 //! | +129 | 1   | info-tag revision (4 MSB) + VBR method (4 LSB) |
@@ -106,7 +106,7 @@
 //! - [`crate::demuxer::parse_xing_info`] — the four-field Xing / Info
 //!   header parser this module's offsets are tied to.
 //! - [`crate::xing_info`] — the encoder-side emitter for the four
-//!   traditional Xing fields; [`write_extension`] adds this module's
+//!   traditional Xing fields; `write_extension` adds this module's
 //!   fields behind them.
 
 /// LAME extension fields parsed from an MP3's leading Xing / Info

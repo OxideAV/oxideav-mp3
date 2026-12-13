@@ -209,7 +209,7 @@ static SHORT_COS_T: std::sync::LazyLock<[[f64; SHORT_N]; SHORT_N / 2]> =
 /// Computation is in `f64`; callers downcast to `f32` after windowing.
 ///
 /// The two transform sizes the codec actually uses (36 and 12) look the
-/// cosine coefficients up from the precomputed [`LONG_COS`] / [`SHORT_COS`]
+/// cosine coefficients up from the precomputed `LONG_COS` / `SHORT_COS`
 /// tables — the products are accumulated in the identical `k` order, so
 /// the output is bit-for-bit identical to evaluating each `.cos()` inline.
 /// Any other `n` (only reachable from tests) falls back to the direct

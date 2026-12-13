@@ -99,7 +99,7 @@ pub fn make_encoder(params: &CodecParameters) -> Result<Box<dyn Encoder>> {
 /// [`Mp3Encoder`] is built via
 /// [`Mp3Encoder::new_with_outer_loop`]. With no psychoacoustic model
 /// wired up yet the threshold is a flat constant — pass
-/// [`DEFAULT_OUTER_LOOP_THRESHOLD`] for the recommended default.
+/// [`DEFAULT_OUTER_LOOP_THRESHOLD`](crate::stream_encoder::DEFAULT_OUTER_LOOP_THRESHOLD) for the recommended default.
 pub fn make_encoder_with_outer_loop(
     params: &CodecParameters,
     uniform_threshold: f64,
@@ -496,7 +496,7 @@ fn make_encoder_inner_threshold_in_quiet(
 ///
 /// `params.sample_rate` / `params.channels` / `params.bit_rate` are
 /// interpreted exactly as for [`make_encoder`]. The uniform outer-loop
-/// slot is seeded with [`DEFAULT_OUTER_LOOP_THRESHOLD`]; the preset then
+/// slot is seeded with [`DEFAULT_OUTER_LOOP_THRESHOLD`](crate::stream_encoder::DEFAULT_OUTER_LOOP_THRESHOLD); the preset then
 /// installs the per-band vector (or arms Model 2) on top.
 ///
 /// # Errors

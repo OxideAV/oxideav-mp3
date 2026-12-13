@@ -58,7 +58,7 @@
 //! more bits than a finer one. The exact-count budget search therefore
 //! uses the spec's own upward `qquant = qquant + 1` step (§C.1.5.4.4),
 //! returning the first (smallest) gain whose count fits, rather than a
-//! bisection. See [`search_linear`].
+//! bisection. See `search_linear`.
 //!
 //! Every rule is taken from the ISO/IEC 11172-3:1993 §C.1.5.4 /
 //! §2.4.1.7 / §2.4.3.4.7 text.
@@ -197,7 +197,7 @@ fn subdivide(gc: &GranuleChannel, big_pairs: usize) -> (usize, usize) {
 /// actually reconstruct: the decoder derives the region ends solely from
 /// the band-start table and the transmitted `region0_count` /
 /// `region1_count`, so a boundary chosen mid-band (as the simpler
-/// [`subdivide`] pair-thirds heuristic may produce) is unrepresentable on
+/// `subdivide` pair-thirds heuristic may produce) is unrepresentable on
 /// the wire. [`SubdivideBands`] therefore lets the inner-loop bit
 /// estimate count exactly the partition the encoder will emit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -304,7 +304,7 @@ pub fn subdivide_bands(
 /// [`subdivide_bands`] (long-family blocks) so the count matches the
 /// partition the encoder will actually emit on the wire. For short /
 /// mixed blocks it falls back to the block-type-steered pair-split
-/// [`subdivide`] (those carry the §C.1.5.4.4.6 two-subregion blocksplit
+/// `subdivide` (those carry the §C.1.5.4.4.6 two-subregion blocksplit
 /// defaults the decoder ignores). The returned [`ExactBitCount`] also
 /// surfaces the chosen `region0_count` / `region1_count` via its
 /// `region_ends`; pair this with [`subdivide_bands`] when the side-info
@@ -1031,7 +1031,7 @@ pub fn search_magnitude_clamp(
 /// coarse estimate, the exact count is **not** monotone in `global_gain`
 /// (Huffman codeword lengths are not monotone in magnitude and the
 /// best codebook per region shifts as values shrink), so this search uses
-/// the spec's upward `qquant + 1` scan ([`search_linear`]) rather than a
+/// the spec's upward `qquant + 1` scan (`search_linear`) rather than a
 /// binary search, returning the smallest gain whose count fits.
 #[must_use]
 pub fn search_bit_budget(
@@ -1065,7 +1065,7 @@ pub fn search_bit_budget(
 ///
 /// This differs from [`search_bit_budget`] only in which SUBDIVIDE the bit
 /// count is taken against. [`search_bit_budget`] uses the default
-/// pair-thirds heuristic ([`subdivide`]), whose region boundaries may land
+/// pair-thirds heuristic (`subdivide`), whose region boundaries may land
 /// mid-band — a partition the decoder's `region_boundaries` cannot
 /// reconstruct, so the count it gates on is for a split the encoder can
 /// never emit. This variant uses [`subdivide_bands`] for a long-family
@@ -1082,7 +1082,7 @@ pub fn search_bit_budget(
 /// As with [`search_bit_budget`], `gc_template.global_gain` is the
 /// searched field and all other fields plus `sf` are held fixed; the count
 /// is **not** monotone in the gain (Huffman codeword lengths are not
-/// monotone in magnitude — see [`search_linear`]), so this uses the spec's
+/// monotone in magnitude — see `search_linear`), so this uses the spec's
 /// upward `qquant + 1` scan, returning the smallest gain whose count fits.
 /// A budget `≥ 0` is always met by the all-zero quantization at the
 /// coarsest gain (cost `0`).

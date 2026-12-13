@@ -58,7 +58,7 @@
 //! `count1table_select`) decoded until the granule's part-3 bit
 //! budget is exhausted; the remaining lines are zero-filled.
 //!
-//! The [`requantize`] module implements the Layer III
+//! The `requantize` module implements the Layer III
 //! **requantization** stage — ISO/IEC 11172-3:1993 §2.4.3.4.7.1 — which
 //! turns the 576 quantized integer lines `is[576]` of one
 //! granule-channel into 576 float frequency lines `xr[576]`.
@@ -70,7 +70,7 @@
 //! split (long bands 0..8 / lines 0..36, then short bands 3..12), and
 //! the LSF variant (which shares the same §2.4.3.4 formula).
 //!
-//! The [`reorder`] module implements the Layer III **short-block
+//! The `reorder` module implements the Layer III **short-block
 //! reordering** stage — ISO/IEC 11172-3:1993 §2.4.3.4.8 — which rewrites
 //! the requantized short-block lines from their native
 //! `(scf_band, window, freqline)` Huffman interleave into subband order
@@ -169,7 +169,7 @@
 //! [`huffman::decode_huffman`]-produced `[i32; 576]` through the stack
 //! and out comes a `[f32; 576]` PCM run. The Huffman stage covers
 //! **all** Table 3-B.7 codebooks (0..=31 minus the unused 4 and 14).
-//! The encoder side has begun **Phase 2** with the [`mdct`] module:
+//! The encoder side has begun **Phase 2** with the `mdct` module:
 //! the §2.4.3.4.10.2 forward MDCT primitive ([`mdct::mdct`]) for
 //! 36-point (long-block) and 12-point (short sub-block) transforms,
 //! the analysis-side §2.4.3.4.10.3 windowing
@@ -201,7 +201,7 @@
 //! 20..32) with RMS deviation below `1e-6` and cross-band leakage RMS
 //! likewise below `1e-6`, for every subband independently.
 //!
-//! The [`quantize`] module adds the **encoder-side §2.4.3.4.7
+//! The `quantize` module adds the **encoder-side §2.4.3.4.7
 //! quantization primitive** — the algebraic inverse of
 //! [`requantize::requantize`]. Given a target `xr[576]` and an
 //! already-chosen `GranuleChannel` + `ScaleFactors` configuration,
@@ -215,7 +215,7 @@
 //!
 //! The [`inner_loop`] module adds the **inner-loop `global_gain`
 //! search** — the rate-control loop of ISO/IEC 11172-3:1993 Annex C
-//! §C.1.5.4.4 (informational) — that wraps the [`quantize`] primitive.
+//! §C.1.5.4.4 (informational) — that wraps the `quantize` primitive.
 //! Holding a chosen scalefactor configuration fixed, it binary-searches
 //! the 8-bit `global_gain` field for the **smallest** gain (finest
 //! quantization) whose quantized `is[576]` satisfies a constraint, using
@@ -288,7 +288,7 @@
 //! [`oxideav_core::Encoder`], converting incoming
 //! [`AudioFrame`](oxideav_core::AudioFrame) PCM batches into one
 //! [`Packet`](oxideav_core::Packet) per emitted MP3 frame on
-//! [`Encoder::flush`]. The dual-API convention is honoured: the direct
+//! [`Encoder::flush`](oxideav_core::Encoder::flush). The dual-API convention is honoured: the direct
 //! [`Mp3Encoder`] factory remains the historical streaming entry
 //! point, and [`codec_encoder::make_encoder`] /
 //! [`codec_encoder::make_encoder_with_outer_loop`] /
@@ -308,7 +308,7 @@
 //! decode chain. [`codec_decoder::Mp3CoreDecoder`] implements
 //! [`oxideav_core::Decoder`] for mono MPEG-1 Layer III: each
 //! [`send_packet`](oxideav_core::Decoder::send_packet) parses one MP3
-//! frame, runs the per-granule [`decode_huffman`] → [`requantize`] →
+//! frame, runs the per-granule [`decode_huffman`] → `requantize` →
 //! [`alias_reduce`] → [`imdct_granule`] → [`synth_granule`] chain, and
 //! makes the resulting interleaved S16 PCM available through
 //! [`receive_frame`](oxideav_core::Decoder::receive_frame).
@@ -316,7 +316,7 @@
 //! reservoir + IMDCT overlap + synthesis shift register so the next
 //! `send_packet` decodes as if it were the first. The dual-API
 //! convention is honoured here too: the direct decode primitives
-//! ([`decode_huffman`] / [`requantize`] / etc.) remain the historical
+//! ([`decode_huffman`] / `requantize` / etc.) remain the historical
 //! entry point, and [`codec_decoder::make_decoder`] is the
 //! `oxideav-core` factory shape. [`register`] now installs both the
 //! container demuxer AND both codec factories (encoder + decoder) on a

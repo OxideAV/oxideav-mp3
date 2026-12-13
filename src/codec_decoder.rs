@@ -1,7 +1,7 @@
 //! `oxideav_core::Decoder` wiring for MPEG-1 Audio Layer III.
 //!
 //! Symmetric counterpart to [`crate::codec_encoder`]. Where the encoder
-//! wrapper drives the existing Phase 2 [`Mp3Encoder`] through the
+//! wrapper drives the existing Phase 2 [`Mp3Encoder`](crate::stream_encoder::Mp3Encoder) through the
 //! framework's frame-in / packet-out trait, this module drives the
 //! existing Layer III decode primitives through the packet-in /
 //! frame-out [`oxideav_core::Decoder`] trait.
@@ -13,7 +13,7 @@
 //! * [`send_packet`](Decoder::send_packet) accepts one [`Packet`] whose
 //!   `data` is **one complete MP3 frame** (header + optional CRC +
 //!   side-info + main-data slot), matching what
-//!   [`crate::Mp3Demuxer::next_packet`] emits.
+//!   [`Mp3Demuxer::next_packet`](oxideav_core::Demuxer::next_packet) emits.
 //! * [`receive_frame`](Decoder::receive_frame) returns one
 //!   [`AudioFrame`] holding planar S16 PCM for that frame's granules
 //!   (MPEG-1 = two granules × 576 samples = 1152 samples per channel,

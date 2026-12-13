@@ -21,8 +21,8 @@
 //! Each `(gr, ch)`'s part2 + part3 bit count is its `part2_3_length`
 //! side-info field. [`assemble_main_data`] walks that loop, emitting the
 //! scalefactors of each granule/channel (via
-//! [`crate::scalefactors::write_mpeg1_granule_channel`] /
-//! [`crate::scalefactors::write_lsf_channel`]) directly followed by the
+//! `crate::scalefactors::write_mpeg1_granule_channel` /
+//! `crate::scalefactors::write_lsf_channel`) directly followed by the
 //! Huffman payload (via [`crate::huffman::emit_huffman`]) into one shared
 //! [`MainDataWriter`], with no byte alignment between fields. It records
 //! each granule/channel's `part2_3_length` back into the supplied

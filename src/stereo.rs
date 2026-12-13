@@ -109,7 +109,7 @@
 //! reports those cells as splits).
 //!
 //! Band boundaries are read from the same Table B.8 columns as the
-//! requantize / reorder stages via [`crate::requantize`].
+//! requantize / reorder stages via `crate::requantize`.
 
 use crate::frame::{ModeExtension, MpegVersion};
 use crate::requantize::{NUM_LINES, long_band_starts, short_band_starts};

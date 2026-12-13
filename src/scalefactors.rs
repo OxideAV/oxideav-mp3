@@ -61,7 +61,7 @@ pub const SHORT_WINDOWS: usize = 3;
 /// the per-scalefactor bit width for the low band group, `slen2` for
 /// the high band group; the exact band ranges depend on the block type
 /// (see [`mpeg1_long_band_slen`] / the short-block read in
-/// [`read_mpeg1_granule_channel`]).
+/// `read_mpeg1_granule_channel`).
 pub const MPEG1_SLEN: [(u8, u8); 16] = [
     (0, 0), // 0
     (0, 1), // 1

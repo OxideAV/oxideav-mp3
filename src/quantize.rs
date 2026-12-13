@@ -56,7 +56,7 @@
 //!
 //! Every constant and
 //! field-routing rule is taken from the ISO/IEC 11172-3:1993 §2.4.3.4.7
-//! text (the same §s the [`crate::requantize`] decoder side cites).
+//! text (the same §s the `crate::requantize` decoder side cites).
 
 use crate::frame::MpegVersion;
 use crate::requantize::{

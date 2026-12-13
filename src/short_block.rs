@@ -5,10 +5,10 @@
 //! Decoder side has three stages that turn the wire `xr[sfb][win][k]`
 //! interleave into PCM:
 //!
-//! 1. [`crate::requantize`] reads the native-order lines and applies the
+//! 1. `crate::requantize` reads the native-order lines and applies the
 //!    short-block requantization formula `2^((global_gain - 210 -
 //!    8·subblock_gain[win])/4) · scalefac_s[sfb][win] · |is|^(4/3)`.
-//! 2. [`crate::reorder`] rewrites short scalefactor bands (and the short
+//! 2. `crate::reorder` rewrites short scalefactor bands (and the short
 //!    region of a mixed block) from `[sfb][win][k]` interleave into the
 //!    subband-window-interleaved layout `xr[subband][3·k + win]` that
 //!    [`crate::imdct::imdct_granule`] consumes.
@@ -47,7 +47,7 @@
 //! `encoder window → MDCT → decoder IMDCT → window → overlap-add`
 //! recovers the input scaled by `n / 4`. For the long block (`n = 36`)
 //! that factor is 9 (the constant `analysis_synthesis_long_block_tdac_recovery`
-//! test pins in [`crate::mdct`]); for the short block (`n = 12`) it is
+//! test pins in `crate::mdct`); for the short block (`n = 12`) it is
 //! 3. The encoder therefore divides each short MDCT output by 3 to
 //! make the chain unit-gain.
 

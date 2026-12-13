@@ -468,7 +468,7 @@ fn probe_frame_at(buf: &[u8], off: usize) -> bool {
 /// header at offset 0 with the `.mp3` / `.mp2` / `.mp1` extension
 /// hint; 75 for a frame header at offset 0 without the hint; zero
 /// otherwise. A Layer I / II header must be followed by a second one
-/// when the buffer reaches that far (see [`probe_frame_at`]).
+/// when the buffer reaches that far (see `probe_frame_at`).
 pub fn probe(p: &ProbeData) -> u8 {
     // ID3v2 prefix at the start — strongest signal, since the tag
     // could otherwise be a different audio container that also

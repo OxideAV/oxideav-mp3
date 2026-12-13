@@ -327,7 +327,7 @@ pub fn band_distortion_long(
 /// reads identically for all of them:
 ///
 /// * **Part2 scalefactor wire layout** (§2.4.2.7 + Table 3-B.5):
-///   [`crate::scalefactors::write_mpeg1_granule_channel`] dispatches on
+///   `crate::scalefactors::write_mpeg1_granule_channel` dispatches on
 ///   `block_type == Short`; any other carried value (Long, Start, End)
 ///   reads the same 21-band `sf.long[0..21]` layout grouped by
 ///   `mpeg1_long_band_slen` at the `scalefac_compress`-derived `slen1`
@@ -339,7 +339,7 @@ pub fn band_distortion_long(
 ///   `block_type == Short` alone, so the long-family `global_gain - 210`
 ///   gain term + per-band `sf.long[sfb]` divisor applies uniformly. No
 ///   `subblock_gain` term enters (that lives in the short branch).
-/// * **Inner-loop region split** (§C.1.5.4.4.6): [`subdivide`] in
+/// * **Inner-loop region split** (§C.1.5.4.4.6): `subdivide` in
 ///   [`crate::inner_loop`] also dispatches on `block_type == Short`
 ///   alone — Long / Start / End share the same `r0 ≈ big_values / 3`,
 ///   `r2 ≈ big_values / 4` three-region split. (The carried
@@ -1331,7 +1331,7 @@ pub const MIXED_SCALEFAC_L_MAX: u8 = 15;
 
 /// First short scalefactor band carried by a mixed granule (sfb 0..=2 are
 /// absorbed by the long-window portion; see §2.4.2.7 +
-/// [`crate::requantize::short_band_starts`] entry 3 = 12 ⇒ interleaved
+/// `crate::requantize::short_band_starts` entry 3 = 12 ⇒ interleaved
 /// line 36 = the long / short partition).
 pub const MIXED_FIRST_SHORT_SFB: usize = 3;
 
@@ -1470,7 +1470,7 @@ pub struct OuterLoopMixedResult {
 /// `subblock_gain` search triggered when the §C.1.5.4.4.2 magnitude
 /// clamp can't fit a window under 8191. `gc_template.scalefac_compress`
 /// MUST be [`OUTER_LOOP_SCALEFAC_COMPRESS`] so the part2 layout matches
-/// what [`crate::scalefactors::write_mpeg1_granule_channel`] emits for
+/// what `crate::scalefactors::write_mpeg1_granule_channel` emits for
 /// mixed blocks (8·slen1 + 3·3·slen1 + 6·3·slen2 = 122 bits per
 /// granule-channel; cap 15 across the long region, cap 15 on short
 /// sfb 3..=5, cap 7 on short sfb 6..=11).
