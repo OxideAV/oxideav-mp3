@@ -1,3 +1,5 @@
+//! Run the separate corpus checks with `cargo test --test corpus_reference_pcm -- --ignored`.
+//!
 //! Corpus-wide **differential decode sweep**: every Layer III fixture
 //! under `docs/audio/mp3/fixtures/` is decoded through the *production*
 //! chain — `Mp3Demuxer` → registered `oxideav_core::Decoder` — and the
@@ -28,8 +30,6 @@
 //! codec `mp2`, but there is no Layer II decoder here to differ
 //! against).
 //!
-//! Skips (with a log line) when the workspace `docs/` tree is absent
-//! (standalone-crate CI checkout), matching `tests/docs_corpus.rs`.
 
 use std::fs;
 use std::path::PathBuf;
@@ -72,11 +72,6 @@ const FIXTURES: &[(&str, u16, u32)] = &[
 
 /// Steady-state normalized RMS error bound — see [`FIXTURES`].
 const NRMSE_BOUND: f64 = 2e-4;
-
-fn corpus_root() -> Option<PathBuf> {
-    let p = PathBuf::from("../../docs/audio/mp3/fixtures");
-    if p.is_dir() { Some(p) } else { None }
-}
 
 /// Decode `input.mp3` through the production path: `Mp3Demuxer` (ID3v2
 /// skip, Xing/Info carrier consumption, frame walk) feeding the
@@ -253,11 +248,9 @@ fn align_and_error(
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn every_layer3_fixture_tracks_its_reference_pcm() {
-    let Some(root) = corpus_root() else {
-        eprintln!("skip: docs corpus absent (standalone-crate CI checkout)");
-        return;
-    };
+    let root = PathBuf::from("../../docs/audio/mp3/fixtures");
     let mut failures: Vec<String> = Vec::new();
     for &(name, channels, rate) in FIXTURES {
         let dir = root.join(name);

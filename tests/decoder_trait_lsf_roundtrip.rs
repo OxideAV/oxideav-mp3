@@ -1,3 +1,5 @@
+//! Run the separate corpus checks with `cargo test --test decoder_trait_lsf_roundtrip -- --ignored`.
+//!
 //! Integration test for the r183 MPEG-2 LSF widening of the
 //! `oxideav_core::Decoder` trait wrapper (`Mp3CoreDecoder`).
 //!
@@ -29,12 +31,6 @@
 //!    length) and carries exactly `PCM_PER_GRANULE = 576` samples
 //!    per channel (one LSF granule = 576 PCM samples vs MPEG-1's
 //!    two granules × 576 = 1152).
-//!
-//! The fixture is part of the workspace's `docs/audio/mp3/fixtures/`
-//! corpus, which standalone-crate CI checkouts do not include; in
-//! that case the test logs a skip via `eprintln!` and returns
-//! success, matching the pattern already established in
-//! `tests/docs_corpus.rs`.
 
 use std::fs;
 use std::path::PathBuf;
@@ -48,11 +44,8 @@ use oxideav_mp3::{
     parse_side_info, pcm_f32_to_i16, process_stereo, reorder, requantize, synth_granule,
 };
 
-/// Locate the LSF fixture relative to the crate root. Returns `None`
-/// when the workspace `docs/` tree is absent (standalone-crate CI).
-fn lsf_fixture_path() -> Option<PathBuf> {
-    let p = PathBuf::from("../../docs/audio/mp3/fixtures/layer3-mpeg2-22050-64kbps/input.mp3");
-    if p.exists() { Some(p) } else { None }
+fn lsf_fixture_path() -> PathBuf {
+    PathBuf::from("../../docs/audio/mp3/fixtures/layer3-mpeg2-22050-64kbps/input.mp3")
 }
 
 /// Reference per-channel direct decode. Mirrors `decode_stereo_direct`
@@ -233,11 +226,9 @@ fn trait_decode_lsf_stereo(bytes: &[u8]) -> (Vec<i16>, Vec<i16>) {
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn trait_decode_lsf_stereo_fixture_matches_direct_chain_byte_exact() {
-    let Some(path) = lsf_fixture_path() else {
-        eprintln!("skip: layer3-mpeg2-22050-64kbps fixture absent (standalone-crate CI checkout)");
-        return;
-    };
+    let path = lsf_fixture_path();
     let bytes = fs::read(&path).expect("read LSF fixture");
     // Strip the ID3v2 frontmatter if present so the FrameWalker
     // starts at the first audio frame. The fixture carries an
@@ -316,11 +307,9 @@ fn trait_decode_lsf_stereo_fixture_matches_direct_chain_byte_exact() {
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn registry_built_decoder_handles_lsf_stereo_packets() {
-    let Some(path) = lsf_fixture_path() else {
-        eprintln!("skip: layer3-mpeg2-22050-64kbps fixture absent (standalone-crate CI checkout)");
-        return;
-    };
+    let path = lsf_fixture_path();
     let bytes = fs::read(&path).expect("read LSF fixture");
     let mut wire = bytes.as_slice();
     if wire.len() >= 10 && &wire[..3] == b"ID3" {

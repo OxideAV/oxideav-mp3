@@ -1,3 +1,5 @@
+//! Run the separate corpus checks with `cargo test --test mpeg25_reference_pcm -- --ignored`.
+//!
 //! MPEG-2.5 (low-sample-rate Fraunhofer extension) decode accuracy
 //! against the staged reference PCM.
 //!
@@ -23,8 +25,6 @@
 //! `tests/lsf_reference_pcm.rs` (which proves the same property for the
 //! 22.05 kHz LSF stream).
 //!
-//! Skips (with a log line) when the workspace `docs/` tree is absent
-//! (standalone-crate CI checkout), matching `tests/docs_corpus.rs`.
 
 use std::fs;
 use std::path::PathBuf;
@@ -36,13 +36,8 @@ use oxideav_mp3::{
     parse_side_info, reorder, requantize, synth_granule,
 };
 
-fn fixture_dir() -> Option<PathBuf> {
-    let p = PathBuf::from("../../docs/audio/mp3/fixtures/layer3-mpeg25-11025-32kbps");
-    if p.join("input.mp3").exists() && p.join("expected.wav").exists() {
-        Some(p)
-    } else {
-        None
-    }
+fn fixture_dir() -> PathBuf {
+    PathBuf::from("../../docs/audio/mp3/fixtures/layer3-mpeg25-11025-32kbps")
 }
 
 /// Strip a leading ID3v2 tag (synchsafe size) if present.
@@ -213,11 +208,9 @@ fn align_and_error(a: &[f32], b: &[f32], max_lag: isize, win: usize) -> (isize, 
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn mpeg25_11025_fixture_decode_tracks_reference_pcm() {
-    let Some(dir) = fixture_dir() else {
-        eprintln!("skip: layer3-mpeg25-11025-32kbps fixture absent (standalone-crate CI checkout)");
-        return;
-    };
+    let dir = fixture_dir();
     let mp3 = fs::read(dir.join("input.mp3")).expect("read input.mp3");
     let wire = strip_id3v2(&mp3);
 
@@ -328,11 +321,9 @@ fn trait_decode_mono(bytes: &[u8]) -> Vec<i16> {
 /// decode chain does — byte-exact — proving the part-2/part-3 split fix
 /// is wired into `Mp3CoreDecoder`, not just the test harness.
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn mpeg25_11025_trait_decoder_matches_direct_chain() {
-    let Some(dir) = fixture_dir() else {
-        eprintln!("skip: layer3-mpeg25-11025-32kbps fixture absent (standalone-crate CI checkout)");
-        return;
-    };
+    let dir = fixture_dir();
     let mp3 = fs::read(dir.join("input.mp3")).expect("read input.mp3");
     let wire = strip_id3v2(&mp3);
 

@@ -1,3 +1,5 @@
+//! Run the separate corpus checks with `cargo test --test lsf_reference_pcm -- --ignored`.
+//!
 //! MPEG-2 LSF decode accuracy against the staged reference PCM.
 //!
 //! `docs/audio/mp3/fixtures/layer3-mpeg2-22050-64kbps/` carries both
@@ -20,8 +22,6 @@
 //! error; with the correct tables it sits in the float-rounding
 //! regime.
 //!
-//! Skips (with a log line) when the workspace `docs/` tree is absent
-//! (standalone-crate CI checkout), matching `tests/docs_corpus.rs`.
 
 use std::fs;
 use std::path::PathBuf;
@@ -31,15 +31,6 @@ use oxideav_mp3::{
     alias_reduce, decode_huffman, decode_scalefactors, imdct_granule, parse_header,
     parse_side_info, process_stereo, requantize, synth_granule,
 };
-
-fn fixture_dir() -> Option<PathBuf> {
-    let p = PathBuf::from("../../docs/audio/mp3/fixtures/layer3-mpeg2-22050-64kbps");
-    if p.join("input.mp3").exists() && p.join("expected.wav").exists() {
-        Some(p)
-    } else {
-        None
-    }
-}
 
 /// Strip a leading ID3v2 tag (synchsafe size) if present.
 fn strip_id3v2(bytes: &[u8]) -> &[u8] {
@@ -232,11 +223,9 @@ fn align_and_error(a: &[f32], b: &[f32], max_lag: isize, win: usize) -> (isize, 
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn lsf_fixture_decode_tracks_reference_pcm() {
-    let Some(dir) = fixture_dir() else {
-        eprintln!("skip: layer3-mpeg2-22050-64kbps fixture absent (standalone-crate CI checkout)");
-        return;
-    };
+    let dir = PathBuf::from("../../docs/audio/mp3/fixtures/layer3-mpeg2-22050-64kbps");
     let mp3 = fs::read(dir.join("input.mp3")).expect("read input.mp3");
     let wire = strip_id3v2(&mp3);
     let (our_l, our_r) = decode_direct_f32(wire);
