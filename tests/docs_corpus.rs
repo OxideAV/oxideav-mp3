@@ -1,3 +1,6 @@
+//! Run with `cargo test --test docs_corpus -- --ignored` after staging
+//! the separate `docs/audio/mp3/fixtures` corpus. Missing inputs fail the run.
+//!
 //! Integration tests for the MP3 demuxer against the on-disk corpus
 //! under `docs/audio/mp3/fixtures/`.
 //!
@@ -17,13 +20,8 @@
 //!   * every `HEADER frame_index=N offset=0xH` line gives the
 //!     expected byte offset of audio frame `N`.
 //!
-//! Tests run from the crate root, so we walk two levels up to reach
-//! `../../docs/audio/mp3/fixtures/<name>/`. When the docs corpus is
-//! absent (standalone-crate CI checkout) the test logs a skip and
-//! returns success.
-
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use oxideav_core::{Demuxer, Error};
 use oxideav_mp3::{Mp3Demuxer, XingTagId};
@@ -115,25 +113,26 @@ fn trace_frame_offsets(trace: &str) -> Vec<u64> {
     out
 }
 
-fn open_fixture(name: &str) -> Option<(Mp3Demuxer, String)> {
+fn open_fixture(name: &str) -> (Mp3Demuxer, String) {
     let dir = fixture_dir(name);
     let mp3 = dir.join("input.mp3");
     let trace = dir.join("trace.txt");
-    if !Path::new(&mp3).exists() || !Path::new(&trace).exists() {
-        eprintln!("skip {name}: fixture not present at {}", dir.display());
-        return None;
-    }
-    let trace_str = fs::read_to_string(&trace).expect("read trace.txt");
-    let f = fs::File::open(&mp3).expect("open input.mp3");
+    let trace_str =
+        fs::read_to_string(&trace).unwrap_or_else(|e| panic!("{}: {e}", trace.display()));
+    assert!(
+        !trace_frame_offsets(&trace_str).is_empty(),
+        "{}: no frame offsets",
+        trace.display()
+    );
+    let f = fs::File::open(&mp3).unwrap_or_else(|e| panic!("{}: {e}", mp3.display()));
     let d = Mp3Demuxer::open(Box::new(f)).expect("open demuxer");
-    Some((d, trace_str))
+    (d, trace_str)
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn cbr_320k_stereo_44100_traverses_all_frames() {
-    let Some((mut d, trace)) = open_fixture("layer3-cbr-320kbps-stereo-44100") else {
-        return;
-    };
+    let (mut d, trace) = open_fixture("layer3-cbr-320kbps-stereo-44100");
     let expected_offsets = trace_frame_offsets(&trace);
     // CBR fixture: no Xing/Info frame, so all trace HEADER offsets
     // correspond to playable frames (the demuxer doesn't fake one).
@@ -183,13 +182,12 @@ fn cbr_320k_stereo_44100_traverses_all_frames() {
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn cbr_320k_seek_lands_on_frame_exact_pts() {
     // Exercise the seek-accuracy fix against real encoder output: a
     // mid-stream seek must land on a whole-frame PTS, return the PTS the
     // next packet then carries, and keep the timeline monotone.
-    let Some((mut d, _trace)) = open_fixture("layer3-cbr-320kbps-stereo-44100") else {
-        return;
-    };
+    let (mut d, _trace) = open_fixture("layer3-cbr-320kbps-stereo-44100");
     let total = d.streams()[0].duration.expect("CBR duration");
     let spf = 1152i64; // MPEG-1 Layer III.
 
@@ -220,10 +218,9 @@ fn cbr_320k_seek_lands_on_frame_exact_pts() {
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn vbr_q5_stereo_44100_uses_xing_for_duration() {
-    let Some((d, trace)) = open_fixture("layer3-vbr-q5-stereo-44100") else {
-        return;
-    };
+    let (d, trace) = open_fixture("layer3-vbr-q5-stereo-44100");
     let expected = trace_xing(&trace).expect("trace.txt has XING_HEADER");
     let xt = d.xing().expect("demuxer parsed a Xing/Info tag");
     assert_eq!(xt.flags, expected.flags);
@@ -260,10 +257,9 @@ fn vbr_q5_stereo_44100_uses_xing_for_duration() {
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn with_id3v2_tag_skips_frontmatter() {
-    let Some((d, trace)) = open_fixture("layer3-with-id3v2-tag") else {
-        return;
-    };
+    let (d, trace) = open_fixture("layer3-with-id3v2-tag");
     let expected_id3v2_total = trace_id3v2_total(&trace).expect("trace has ID3V2_HEADER total");
     assert!(d.tags().id3v2_present);
     assert_eq!(d.tags().id3v2_size, expected_id3v2_total);
@@ -274,10 +270,9 @@ fn with_id3v2_tag_skips_frontmatter() {
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn xing_vbri_tag_matches_trace_byte_for_byte() {
-    let Some((d, trace)) = open_fixture("layer3-with-xing-vbri-tag") else {
-        return;
-    };
+    let (d, trace) = open_fixture("layer3-with-xing-vbri-tag");
     let expected = trace_xing(&trace).expect("trace has XING_HEADER");
     let xt = d.xing().expect("demuxer parsed a Xing/Info tag");
     assert_eq!(xt.flags, expected.flags);
@@ -295,14 +290,13 @@ fn xing_vbri_tag_matches_trace_byte_for_byte() {
 }
 
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn mpeg25_11025_fixture_demuxes_with_correct_params() {
     // The demuxer must accept the Fraunhofer MPEG-2.5 extension: sync on
     // the 11-bit `0xFFE` pattern, dispatch `id`-bit-0 to the MPEG-2.5
     // version, and surface the 11.025 kHz / mono stream params. The
     // fixture carries an ID3v2 head + a Xing/Info frame.
-    let Some((mut d, trace)) = open_fixture("layer3-mpeg25-11025-32kbps") else {
-        return;
-    };
+    let (mut d, trace) = open_fixture("layer3-mpeg25-11025-32kbps");
     let info = &d.streams()[0];
     assert_eq!(
         info.params.sample_rate,
@@ -347,6 +341,7 @@ fn mpeg25_11025_fixture_demuxes_with_correct_params() {
 /// per file that has a HEADER line in its trace (the count after the
 /// Xing/Info info frame), and that PTS is monotonic across the walk.
 #[test]
+#[ignore = "requires the separate docs/audio/mp3/fixtures checkout"]
 fn every_fixture_walks_without_panic() {
     // The MPEG-2.5 (8/11.025/12 kHz) fixture IS now walked: the frame
     // parser syncs on the 11-bit `0xFFE` pattern (mask `& 0xE0 == 0xE0`,
@@ -377,9 +372,7 @@ fn every_fixture_walks_without_panic() {
     ];
     let mut total_walked = 0usize;
     for name in names {
-        let Some((mut d, trace)) = open_fixture(name) else {
-            continue;
-        };
+        let (mut d, trace) = open_fixture(name);
         let expected_offsets = trace_frame_offsets(&trace);
         let xing_present = d.xing().is_some();
         let expected_playable = if xing_present {
@@ -403,17 +396,13 @@ fn every_fixture_walks_without_panic() {
                 Err(e) => panic!("{name}: error {e:?}"),
             }
         }
+        assert!(got > 0, "{name}: no playable frames");
         assert_eq!(
             got, expected_playable,
             "{name}: walked {got} playable frames, trace says {expected_playable}",
         );
         total_walked += got;
     }
-    // Soft sanity: log walk count. In standalone-crate CI (single-crate
-    // checkout without the workspace `docs/`) every fixture is absent
-    // and `total_walked == 0` is the correct outcome — the per-fixture
-    // skip logging already documented it. Asserting `> 0` here would
-    // break the standalone CI path.
     eprintln!(
         "docs_corpus every_fixture_walks_without_panic: walked {total_walked} packets across the Layer-III fixture set"
     );
