@@ -14,7 +14,7 @@ keywords = ["multimedia", "audio", "mp3", "mpeg", "codec"]
 categories = ["multimedia::encoding", "multimedia::audio"]
 
 [dependencies]
-oxideav-core = "0.1"
+oxideav-core = "0.3"
 
 [dev-dependencies]
 # Round 290 (depth-mode benchmarks): Criterion drives the two decode
